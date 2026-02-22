@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediScan AI | Full Stack Monitor</title>
+    <!-- Link to the CSS file -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar: User Input -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <h2>MediScan AI</h2>
+                </div>
+                <p class="tagline">Advanced Health Monitoring</p>
+            </div>
+            
+            <div class="patient-section">
+                <div class="section-title">
+                    <i class="fas fa-user-circle"></i>
+                    <h3>Patient Details</h3>
+                </div>
+                
+                <div class="form-group">
+                    <label for="name">
+                        <i class="fas fa-user"></i>
+                        Full Name
+                    </label>
+                    <input type="text" id="name" placeholder="John Doe">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="age">
+                            <i class="fas fa-birthday-cake"></i>
+                            Age
+                        </label>
+                        <input type="number" id="age" value="30">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="weight">
+                            <i class="fas fa-weight"></i>
+                            Weight (kg)
+                        </label>
+                        <input type="number" id="weight" value="70">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scan-section">
+                <div class="section-title">
+                    <i class="fas fa-camera"></i>
+                    <h3>Health Scan</h3>
+                </div>
+                
+                <button onclick="startScan()" id="startBtn" class="btn-primary">
+                    <i class="fas fa-play-circle"></i>
+                    Start Medical Scan
+                </button>
+                
+                <div class="status-indicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <div id="statusMsg">Ready to Scan</div>
+                </div>
+                
+                <!-- Download button is hidden by default -->
+                <a href="/download_report" class="btn-download" id="downloadBtn" style="display:none;">
+                    <i class="fas fa-file-pdf"></i>
+                    Download Report (PDF)
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Display: Video & Metrics -->
+        <div class="main-display">
+            <header class="main-header">
+                <div class="header-content">
+                    <h1>AI Health Monitor System</h1>
+                    <p>Non-contact rPPG Vitals Estimation</p>
+                </div>
+                <div class="header-actions">
+                    <div class="time-display">
+                        <i class="far fa-clock"></i>
+                        <span id="currentTime">--:-- --</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="video-section">
+                    <div class="video-header">
+                        <h3><i class="fas fa-video"></i> Live Camera Feed</h3>
+                        <div class="recording-indicator">
+                            <div class="pulse"></div>
+                            <span>LIVE</span>
+                        </div>
+                    </div>
+                    
+                    <div class="video-container">
+                        <!-- Points to the Flask video_feed route -->
+                        <img src="{{ url_for('video_feed') }}" alt="Live Feed">
+                        
+                        <!-- Overlay for progress bar -->
+                        <div class="overlay">
+                            <div class="progress-container">
+                                <div class="progress-info">
+                                    <span>Scan Progress</span>
+                                    <span id="progressPercent">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="fill" id="progressFill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Metrics Grid -->
+                <div class="metrics-section">
+                    <div class="section-header">
+                        <h3><i class="fas fa-chart-line"></i> Vital Signs</h3>
+                        <div class="last-update">
+                            <i class="fas fa-sync-alt"></i>
+                            Updated: <span id="lastUpdate">--:--</span>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon heart">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            <div class="metric-content">
+                                <h3>Heart Rate</h3>
+                                <div class="value" id="bpm">--</div>
+                                <div class="unit">BPM</div>
+                            </div>
+                            <div class="metric-trend">
+                                <i class="fas fa-arrow-up trend-up"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-icon oxygen">
+                                <i class="fas fa-lungs"></i>
+                            </div>
+                            <div class="metric-content">
+                                <h3>SpO2</h3>
+                                <div class="value" id="spo2">--</div>
+                                <div class="unit">%</div>
+                            </div>
+                            <div class="metric-trend">
+                                <i class="fas fa-minus trend-neutral"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-icon pressure">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <div class="metric-content">
+                                <h3>Blood Pressure</h3>
+                                <div class="value" id="bp">--/--</div>
+                                <div class="unit">mmHg</div>
+                            </div>
+                            <div class="metric-trend">
+                                <i class="fas fa-arrow-down trend-down"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Result/Advice Box -->
+                <div class="advice-section">
+                    <div class="advice-box" id="adviceBox" style="display:none;">
+                        <div class="advice-header">
+                            <h4><i class="fas fa-stethoscope"></i> Analysis Result</h4>
+                            <div class="confidence">
+                                <span>Confidence: </span>
+                                <span id="confidenceValue">--%</span>
+                            </div>
+                        </div>
+                        <div class="advice-content">
+                            <p id="adviceText">Scanning...</p>
+                        </div>
+                        <div class="advice-footer">
+                            <div class="timestamp">
+                                <i class="far fa-clock"></i>
+                                Generated: <span id="analysisTime">--:--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Link to the JavaScript file -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
